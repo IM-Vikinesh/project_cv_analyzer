@@ -161,6 +161,42 @@ Repository: <https://github.com/IM-Vikinesh/project_cv_analyzer.git>
 
 ## Quick start
 
+### Docker
+
+The multi-stage Docker build packages the React frontend and Flask backend into one image, served together on port `5000`. Install Docker Desktop (Windows/macOS) or Docker Engine (Linux), and make sure Docker is running.
+
+1. Create and configure the backend environment file. Set Firebase Admin credentials; add AI provider keys to enable AI features.
+
+```powershell
+Copy-Item .\JobNexAI\backend\.env.example .\JobNexAI\backend\.env
+```
+
+Edit `JobNexAI/backend/.env` and fill in at least `FIREBASE_PROJECT_ID`, `FIREBASE_PRIVATE_KEY`, and `FIREBASE_CLIENT_EMAIL`. See [Backend configuration](#backend-jobnexaibackendenv) for the full list.
+
+2. From the repository root, build the image. Supply your Firebase web app settings as build arguments; these are embedded in the frontend bundle for browser authentication:
+
+```powershell
+docker build -t jobnex-ai `
+  --build-arg "REACT_APP_FIREBASE_API_KEY=your-api-key" `
+  --build-arg "REACT_APP_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com" `
+  --build-arg "REACT_APP_FIREBASE_PROJECT_ID=your-project-id" `
+  --build-arg "REACT_APP_FIREBASE_STORAGE_BUCKET=your-project.firebasestorage.app" `
+  --build-arg "REACT_APP_FIREBASE_MESSAGING_SENDER_ID=your-sender-id" `
+  --build-arg "REACT_APP_FIREBASE_APP_ID=your-app-id" `
+  --build-arg "REACT_APP_FIREBASE_MEASUREMENT_ID=your-measurement-id" `
+  .
+```
+
+3. Start the container:
+
+```powershell
+docker run --name jobnex-ai --env-file .\JobNexAI\backend\.env -p 5000:5000 jobnex-ai
+```
+
+Open <http://localhost:5000>; check backend health at <http://localhost:5000/api/health>. Stop the container with `Ctrl+C`. To start it again later, run `docker start -ai jobnex-ai`; to remove it, run `docker rm jobnex-ai`.
+
+The backend `.env` and service account JSON are excluded from the image. Provide backend configuration at runtime with `--env-file`; do not pass backend credentials as build arguments.
+
 ### Windows (automated)
 
 From the repository root:
